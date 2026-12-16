@@ -1,0 +1,81 @@
+<Window x:Class="WaveBridge.Setup.SetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WaveBridge Setup"
+        Width="540" Height="420" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="#0C1017" Foreground="#F1F5F9"
+        FontFamily="Segoe UI">
+    <Grid Margin="24,20,24,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,18">
+            <Border Width="42" Height="42" CornerRadius="10" Margin="0,0,14,0">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#2563EB" Offset="0" />
+                        <GradientStop Color="#06B6D4" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Path Data="M 7,21 L 12,21 L 15,10 L 20,31 L 25,13 L 28,26 L 32,21 L 35,21"
+                      Stroke="White" StrokeThickness="2.4" StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="WaveBridge Installer" FontSize="20" FontWeight="Bold" Foreground="White" />
+                <TextBlock Text="Windows Virtual Audio Mixer · v0.1.0 (x64)" FontSize="12" Foreground="#94A3B8" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Body Card -->
+        <Border Grid.Row="1" Background="#141A24" BorderBrush="#263145" BorderThickness="1" CornerRadius="10" Padding="18">
+            <StackPanel>
+                <TextBlock Text="Install Location" FontSize="13" FontWeight="SemiBold" Foreground="#E2E8F0" Margin="0,0,0,6" />
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="InstallPathBox" Grid.Column="0" Background="#0E141F" Foreground="#F1F5F9"
+                             BorderBrush="#2D3A4F" BorderThickness="1" Padding="8,6" FontSize="12" VerticalContentAlignment="Center" />
+                    <Button x:Name="BrowseButton" Grid.Column="2" Content="Browse..." Click="OnBrowseClick"
+                            Background="#1E293B" Foreground="#E2E8F0" BorderBrush="#334155" BorderThickness="1"
+                            Padding="12,6" Cursor="Hand" />
+                </Grid>
+
+                <TextBlock Text="Shortcuts &amp; Options" FontSize="13" FontWeight="SemiBold" Foreground="#E2E8F0" Margin="0,0,0,8" />
+                <CheckBox x:Name="DesktopShortcutCheck" Content="Create Desktop shortcut" IsChecked="True"
+                          Foreground="#CBD5E1" Margin="0,0,0,6" />
+                <CheckBox x:Name="StartMenuShortcutCheck" Content="Create Start Menu shortcut" IsChecked="True"
+                          Foreground="#CBD5E1" Margin="0,0,0,6" />
+                <CheckBox x:Name="LaunchAfterInstallCheck" Content="Launch WaveBridge after installation" IsChecked="True"
+                          Foreground="#CBD5E1" Margin="0,0,0,16" />
+
+                <ProgressBar x:Name="InstallProgress" Height="8" Minimum="0" Maximum="100" Value="0"
+                             Background="#0E141F" Foreground="#3B82F6" BorderThickness="0" Margin="0,0,0,8" />
+                <TextBlock x:Name="StatusText" Text="Ready to install WaveBridge on your computer."
+                           FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!-- Action Buttons -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,10">
+            <Button x:Name="CancelButton" Content="Cancel" Click="OnCancelClick" Width="88" Margin="0,0,10,0"
+                    Background="#1E293B" Foreground="#E2E8F0" BorderBrush="#334155" BorderThickness="1"
+                    Padding="12,7" Cursor="Hand" />
+            <Button x:Name="InstallButton" Content="Install" Click="OnInstallClick" Width="116"
+                    Background="#2563EB" Foreground="White" BorderThickness="0" FontWeight="SemiBold"
+                    Padding="14,7" Cursor="Hand" />
+        </StackPanel>
+
+        <!-- Footer -->
+        <TextBlock Grid.Row="3" Text="build by Mit Mhatre" FontSize="11" Foreground="#64748B" HorizontalAlignment="Center" />
+    </Grid>
+</Window>

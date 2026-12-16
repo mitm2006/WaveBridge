@@ -1,0 +1,24 @@
+{
+  "profileName": "Podcast",
+  "masterVolume": 1.0,
+  "masterMute": false,
+  "sampleRate": 48000,
+  "virtualOutputDeviceId": "",
+  "monitoringEnabled": false,
+  "monitorDeviceId": "",
+  "monitorVolume": 1.0,
+  "applications": [
+    {
+      "processPath": "C:\\Program Files\\VideoLAN\\VLC\\vlc.exe",
+      "volume": 0.6,
+      "muted": false,
+      "enabled": true
+    }
+  ],
+  "microphone": {
+    "deviceId": "",
+    "gain": 1.25,
+    "muted": false,
+    "enabled": true
+  }
+}

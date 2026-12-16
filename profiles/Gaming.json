@@ -1,0 +1,30 @@
+{
+  "profileName": "Gaming",
+  "masterVolume": 0.9,
+  "masterMute": false,
+  "sampleRate": 48000,
+  "virtualOutputDeviceId": "",
+  "monitoringEnabled": true,
+  "monitorDeviceId": "",
+  "monitorVolume": 0.85,
+  "applications": [
+    {
+      "processPath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "volume": 0.7,
+      "muted": false,
+      "enabled": true
+    },
+    {
+      "processPath": "C:\\Users\\User\\AppData\\Roaming\\Spotify\\Spotify.exe",
+      "volume": 0.45,
+      "muted": false,
+      "enabled": true
+    }
+  ],
+  "microphone": {
+    "deviceId": "",
+    "gain": 1.15,
+    "muted": false,
+    "enabled": true
+  }
+}

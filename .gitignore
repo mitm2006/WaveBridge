@@ -1,0 +1,105 @@
+# ==============================================================================
+# WaveBridge Open-Source .gitignore (C++ / CMake / Visual Studio / .NET / Windows)
+# ==============================================================================
+
+# Build, staging & release distribution folders
+build/
+dist/
+out/
+bin/
+obj/
+Debug/
+Release/
+x64/
+x86/
+ARM64/
+ipch/
+cmake-build-*/
+WaveBridgePayload.zip
+
+# Compiled binaries, libraries, symbols & installers
+*.exe
+*.dll
+*.pdb
+*.o
+*.obj
+*.a
+*.lib
+*.exp
+*.ilk
+*.idb
+*.tlog
+*.lastbuildstate
+*.msi
+*.msix
+*.appx
+*.zip
+*.7z
+
+# CMake & CTest generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+CMakeUserPresets.json
+
+# .NET / MSBuild / NuGet caches
+packages/
+*.nupkg
+*.snupkg
+project.lock.json
+project.assets.json
+*.nuget.props
+*.nuget.targets
+
+# Visual Studio, VS Code, Rider & CLion user/workspace files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sln.docstates
+*.userosscache
+*.vcxproj.user
+*.cache
+*.aps
+*.ncb
+*.opendb
+*.sdf
+*.VC.db
+*.VC.VC.opendb
+*.rsuser
+
+# Signing certificates, keys & local secrets (never commit to open source)
+*.pfx
+*.p12
+*.snk
+*.cer
+*.crt
+*.key
+*.pem
+.env
+.env.*
+secrets.*
+
+# Test outputs, audio captures & logs
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+*.wav
+*.raw
+*.pcm
+*.log
+*.tmp
+
+# Local overrides & OS clutter
+*.local.*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Optional: uncomment if you want to exclude the initial design outline from GitHub
+# deep-research-report.md

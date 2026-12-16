@@ -1,0 +1,369 @@
+<Window x:Class="WaveBridge.UI.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:WaveBridge.UI.Converters"
+        xmlns:ctrl="clr-namespace:WaveBridge.UI.Views.Controls"
+        Title="WaveBridge — Virtual Audio Mixer"
+        Width="1120" Height="740" MinWidth="940" MinHeight="620"
+        Background="{StaticResource BgWindowBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <conv:BoolToVisibilityConverter x:Key="EmptyVis" Invert="True" />
+        <conv:LinearGainToDisplayConverter x:Key="GainDisplay" />
+        <conv:PlayingStateBrushConverter x:Key="PlayingBrush" />
+    </Window.Resources>
+
+    <Grid Margin="18,16,18,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header Bar -->
+        <Border Grid.Row="0" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderBrushSubtle}"
+                BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,0,0,12">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Sample Rate" Foreground="{StaticResource TextMutedBrush}" FontSize="12"
+                               VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <ComboBox ItemsSource="{Binding SampleRates}" SelectedItem="{Binding SelectedSampleRate}"
+                              Width="92" Margin="0,0,12,0"
+                              ToolTip="Internal mixer processing sample rate (Hz)" />
+                    <Button Content="Refresh" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButton}"
+                            Margin="0,0,10,0" ToolTip="Re-scan active audio applications and endpoints" />
+                    <Button Content="{Binding StartStopButtonText}" Command="{Binding StartStopCommand}"
+                            Padding="20,8" FontSize="13" FontWeight="SemiBold" Foreground="White" Cursor="Hand">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Background" Value="#2563EB" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="CtaBg" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="CtaBg" Property="Opacity" Value="0.9" />
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter TargetName="CtaBg" Property="Opacity" Value="0.8" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                        <Setter Property="Background" Value="#DC2626" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Vector Logo -->
+                    <Border Width="36" Height="36" CornerRadius="8" Margin="0,0,12,0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#2563EB" Offset="0" />
+                                <GradientStop Color="#06B6D4" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Path Data="M 6,18 L 10,18 L 13,9 L 17,27 L 21,11 L 24,22 L 27,18 L 30,18"
+                              Stroke="White" StrokeThickness="2.2" StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="WaveBridge" FontSize="19" FontWeight="Bold" Foreground="White" />
+                            <Border Margin="12,0,0,0" Padding="10,2" CornerRadius="10" Background="#0E141F"
+                                    BorderBrush="#273244" BorderThickness="1" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center"
+                                             Fill="{Binding IsRunning, Converter={StaticResource PlayingBrush}}" />
+                                    <TextBlock Text="{Binding EngineState}" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="#CBD5E1" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="WASAPI Per-App Loopback &amp; Virtual Microphone Mixer" FontSize="11"
+                                   Foreground="{StaticResource TextMutedBrush}" Margin="0,1,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Error / Virtual Cable Notices -->
+        <StackPanel Grid.Row="1" Margin="0,0,0,10">
+            <Border Background="#3B1219" BorderBrush="#EF4444" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,6"
+                    Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Dismiss" Command="{Binding DismissErrorCommand}"
+                            Style="{StaticResource SecondaryButton}" Padding="10,3" />
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="#FECACA" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </DockPanel>
+            </Border>
+
+            <Border Background="#332208" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="8" Padding="12,8"
+                    Visibility="{Binding HasVirtualCableWarning, Converter={StaticResource BoolToVis}}">
+                <TextBlock Foreground="#FDE68A" FontSize="12" TextWrapping="Wrap"
+                           Text="No virtual audio cable detected (e.g., VB-Audio VB-Cable). Install VB-Cable so apps like Discord, Zoom, and OBS can receive WaveBridge's mix via CABLE Output." />
+            </Border>
+        </StackPanel>
+
+        <!-- Main Workspace -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.55*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="1*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Column: App Sources & Microphone -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="14" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Applications Card -->
+                <Border Grid.Row="0" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderBrushSubtle}"
+                        BorderThickness="1" CornerRadius="10" Padding="14">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="M 2,4 L 14,4 L 14,13 L 2,13 Z M 5,16 L 11,16" Stroke="#60A5FA" StrokeThickness="1.5"
+                                      Width="16" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Application Audio Sources" FontSize="14.5" FontWeight="SemiBold" Foreground="White" />
+                            </StackPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="Select apps to capture into mix"
+                                       Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" VerticalAlignment="Center" />
+                        </DockPanel>
+
+                        <Grid Grid.Row="1">
+                            <!-- Empty State -->
+                            <Border Background="#10151F" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="8" Padding="24"
+                                    VerticalAlignment="Center" HorizontalAlignment="Center"
+                                    Visibility="{Binding HasAnyApps, Converter={StaticResource EmptyVis}}">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="No active audio sessions detected" FontSize="14" FontWeight="SemiBold"
+                                               Foreground="#CBD5E1" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                                    <TextBlock Text="Start playing audio in Chrome, Spotify, VLC, or a game, then click Refresh."
+                                               FontSize="12" Foreground="{StaticResource TextMutedBrush}"
+                                               HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="360" />
+                                </StackPanel>
+                            </Border>
+
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding AppSources}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{StaticResource BgSubCardBrush}" BorderBrush="#2A364B" BorderThickness="1"
+                                                    CornerRadius="8" Padding="12,10" Margin="0,0,4,8">
+                                                <Grid>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="Auto" />
+                                                    </Grid.RowDefinitions>
+
+                                                    <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                                                        <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Selected}"
+                                                                  IsEnabled="{Binding CanToggleCapture}"
+                                                                  VerticalAlignment="Center" Margin="0,0,10,0"
+                                                                  ToolTip="Include this process tree in the virtual mic mix" />
+                                                        <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="20" Height="20" Margin="0,0,10,0" />
+                                                        <ToggleButton DockPanel.Dock="Right" Content="Mute" IsChecked="{Binding Muted}"
+                                                                      Style="{StaticResource MuteToggleStyle}" Margin="10,0,0,0" />
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Volume, Converter={StaticResource GainDisplay}}"
+                                                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5"
+                                                                   VerticalAlignment="Center" Width="100" TextAlignment="Right" />
+
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <Ellipse Width="7" Height="7" Margin="0,0,7,0" VerticalAlignment="Center"
+                                                                     Fill="{Binding IsPlaying, Converter={StaticResource PlayingBrush}}" />
+                                                            <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="13.5" Foreground="White" />
+                                                            <TextBlock Text="{Binding Pid, StringFormat=' · PID {0}'}" Foreground="{StaticResource TextMutedBrush}"
+                                                                       FontSize="11" VerticalAlignment="Center" />
+                                                            <Border Background="#3B2A0C" BorderBrush="#D97706" BorderThickness="1" CornerRadius="4"
+                                                                    Padding="5,1" Margin="8,0,0,0"
+                                                                    Visibility="{Binding BlockedByAncestor, Converter={StaticResource BoolToVis}}">
+                                                                <TextBlock Text="Parent Captured" Foreground="#FCD34D" FontSize="10" />
+                                                            </Border>
+                                                        </StackPanel>
+                                                    </DockPanel>
+
+                                                    <Grid Grid.Row="1">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="14" />
+                                                            <ColumnDefinition Width="170" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Slider Grid.Column="0" Minimum="0" Maximum="2.0" SmallChange="0.05" LargeChange="0.1"
+                                                                Value="{Binding Volume}" VerticalAlignment="Center" />
+                                                        <ctrl:LevelMeterControl Grid.Column="2"
+                                                                                RmsL="{Binding RmsL}" RmsR="{Binding RmsR}"
+                                                                                PeakL="{Binding PeakL}" PeakR="{Binding PeakR}" />
+                                                    </Grid>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Microphone Card -->
+                <Border Grid.Row="2" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderBrushSubtle}"
+                        BorderThickness="1" CornerRadius="10" Padding="14">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <CheckBox DockPanel.Dock="Left" IsChecked="{Binding MicEnabled}" Content="Microphone Input"
+                                      Style="{StaticResource SwitchCheckBoxStyle}"
+                                      FontSize="14.5" FontWeight="SemiBold" />
+                            <ToggleButton DockPanel.Dock="Right" Content="Mute" IsChecked="{Binding MicMuted}"
+                                          Style="{StaticResource MuteToggleStyle}" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding MicGain, Converter={StaticResource GainDisplay}}"
+                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5"
+                                       VerticalAlignment="Center" Margin="0,0,10,0" />
+                        </DockPanel>
+
+                        <ComboBox ItemsSource="{Binding MicDevices}" SelectedItem="{Binding SelectedMicDevice}"
+                                  DisplayMemberPath="DisplayLabel" Margin="0,0,0,10"
+                                  ToolTip="Select physical microphone or line-in device" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="170" />
+                            </Grid.ColumnDefinitions>
+                            <Slider Grid.Column="0" Minimum="0" Maximum="2.0" SmallChange="0.05" LargeChange="0.1"
+                                    Value="{Binding MicGain}" VerticalAlignment="Center" />
+                            <ctrl:LevelMeterControl Grid.Column="2"
+                                                    RmsL="{Binding MicRmsL}" RmsR="{Binding MicRmsR}"
+                                                    PeakL="{Binding MicPeakL}" PeakR="{Binding MicPeakR}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Right Column: Master Output, Monitoring, Profiles -->
+            <StackPanel Grid.Column="2">
+                <!-- Master & Virtual Mic Output -->
+                <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderBrushSubtle}"
+                        BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <TextBlock Text="Master &amp; Virtual Mic" FontSize="14.5" FontWeight="SemiBold" Foreground="White" />
+                            <Border DockPanel.Dock="Right" Background="#7F1D1D" BorderBrush="#EF4444" BorderThickness="1"
+                                    CornerRadius="4" Padding="7,1"
+                                    Visibility="{Binding MasterClipped, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="CLIP" Foreground="#FECACA" FontSize="10" FontWeight="Bold" />
+                            </Border>
+                        </DockPanel>
+
+                        <TextBlock Text="Virtual Output Endpoint (CABLE Input)" Foreground="{StaticResource TextMutedBrush}"
+                                   FontSize="11.5" Margin="0,0,0,5" />
+                        <ComboBox ItemsSource="{Binding RenderDevices}" SelectedItem="{Binding SelectedVirtualOutputDevice}"
+                                  DisplayMemberPath="DisplayLabel" Margin="0,0,0,12"
+                                  ToolTip="Select the playback side of your virtual audio cable (e.g., CABLE Input)" />
+
+                        <DockPanel Margin="0,0,0,4">
+                            <TextBlock Text="Master Volume" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                            <ToggleButton DockPanel.Dock="Right" Content="Mute" IsChecked="{Binding MasterMuted}"
+                                          Style="{StaticResource MuteToggleStyle}" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding MasterVolume, Converter={StaticResource GainDisplay}}"
+                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5"
+                                       VerticalAlignment="Center" Margin="0,0,8,0" />
+                        </DockPanel>
+                        <Slider Minimum="0" Maximum="2.0" SmallChange="0.05" LargeChange="0.1" Value="{Binding MasterVolume}" Margin="0,0,0,10" />
+
+                        <ctrl:LevelMeterControl Height="26"
+                                                RmsL="{Binding MasterRmsL}" RmsR="{Binding MasterRmsR}"
+                                                PeakL="{Binding MasterPeakL}" PeakR="{Binding MasterPeakR}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Headphone Monitoring -->
+                <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderBrushSubtle}"
+                        BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <CheckBox IsChecked="{Binding MonitoringEnabled}" Content="Headphone Monitoring"
+                                  Style="{StaticResource SwitchCheckBoxStyle}"
+                                  FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,10"
+                                  ToolTip="Listen to the mixed signal on headphones (isolated from Virtual Mic)" />
+
+                        <TextBlock Text="Monitor Output Device" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,0,0,5" />
+                        <ComboBox ItemsSource="{Binding RenderDevices}" SelectedItem="{Binding SelectedMonitorDevice}"
+                                  DisplayMemberPath="DisplayLabel" Margin="0,0,0,10" />
+
+                        <DockPanel Margin="0,0,0,4">
+                            <TextBlock Text="Monitor Volume" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding MonitorVolume, Converter={StaticResource GainDisplay}}"
+                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" />
+                        </DockPanel>
+                        <Slider Minimum="0" Maximum="1.5" SmallChange="0.05" LargeChange="0.1" Value="{Binding MonitorVolume}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Profiles -->
+                <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderBrushSubtle}"
+                        BorderThickness="1" CornerRadius="10" Padding="14">
+                    <StackPanel>
+                        <TextBlock Text="Mixer Profiles" FontSize="14.5" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,10" />
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding ProfileNameInput, UpdateSourceTrigger=PropertyChanged}"
+                                     VerticalContentAlignment="Center" Padding="8,6" Background="#0E141F" Foreground="#F1F5F9"
+                                     BorderBrush="#2D3A4F" BorderThickness="1" FontSize="12" />
+                            <Button Grid.Column="2" Content="Save" Command="{Binding SaveProfileCommand}" Style="{StaticResource SecondaryButton}" />
+                        </Grid>
+
+                        <ComboBox ItemsSource="{Binding ProfileNames}" SelectedItem="{Binding SelectedProfileName}" Margin="0,0,0,10" />
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Load Profile" Command="{Binding LoadProfileCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" />
+                            <Button Content="Delete" Command="{Binding DeleteProfileCommand}" Style="{StaticResource SecondaryButton}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- Status & Attribution Footer -->
+        <Border Grid.Row="3" Margin="2,10,2,0" Padding="2,4,2,0" BorderBrush="#1E293B" BorderThickness="0,1,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" Foreground="{StaticResource TextMutedBrush}"
+                           FontSize="11.5" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="build by Mit Mhatre" Foreground="#64748B" FontSize="11"
+                           FontWeight="Medium" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="WaveBridge v0.1.0 · WASAPI Loopback" Foreground="{StaticResource TextMutedBrush}"
+                           FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
